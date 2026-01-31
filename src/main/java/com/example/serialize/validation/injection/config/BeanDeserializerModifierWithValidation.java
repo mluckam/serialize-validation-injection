@@ -1,30 +1,43 @@
 package com.example.serialize.validation.injection.config;
 
-import com.fasterxml.jackson.databind.BeanDescription;
-import com.fasterxml.jackson.databind.DeserializationConfig;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.deser.BeanDeserializer;
-import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
-import com.fasterxml.jackson.databind.deser.BuilderBasedDeserializer;
-
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.io.Serial;
+import tools.jackson.databind.BeanDescription;
+import tools.jackson.databind.DeserializationConfig;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.deser.ValueDeserializerModifier;
+import tools.jackson.databind.deser.bean.BeanDeserializer;
+import tools.jackson.databind.deser.bean.BeanDeserializerBase;
+import tools.jackson.databind.deser.bean.BuilderBasedDeserializer;
 
-public class BeanDeserializerModifierWithValidation extends BeanDeserializerModifier {
+public class BeanDeserializerModifierWithValidation extends ValueDeserializerModifier {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @Override
-    public JsonDeserializer<?> modifyDeserializer(DeserializationConfig deserializationConfig,
-                                                  BeanDescription beanDescription,
-                                                  JsonDeserializer<?> jsonDeserializer) {
-        if (jsonDeserializer instanceof BeanDeserializer beanDeserializer) {
-            return new BeanDeserializerWithValidation(beanDeserializer);
+    private final transient Validator validator;
+
+    /**
+     * Default constructor for {@link BeanDeserializerModifierWithValidation}.
+     */
+    public BeanDeserializerModifierWithValidation() {
+        super();
+        try (ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory()) {
+            validator = validatorFactory.getValidator();
         }
-        if (jsonDeserializer instanceof BuilderBasedDeserializer builderBasedDeserializer) {
-            return new BuilderBasedDeserializerWithValidation(builderBasedDeserializer);
+    }
+
+    @Override
+    public ValueDeserializer<?> modifyDeserializer(DeserializationConfig deserializationConfig,
+                                                   BeanDescription.Supplier beanDescriptionSupplier,
+                                                   ValueDeserializer<?> deserializer) {
+        if (deserializer instanceof BeanDeserializerBase) {
+            return new DelegatingDeserializerWithValidation(deserializer, validator);
         }
 
-        return jsonDeserializer;
+        return deserializer;
     }
+
 }

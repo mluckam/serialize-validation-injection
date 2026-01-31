@@ -1,8 +1,8 @@
 package com.example.serialize.validation.injection.config;
 
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
@@ -30,7 +30,6 @@ public class SerializeConfiguration {
     public JsonMapper getJsonMapper() {
         return JsonMapper.builder()
                 .addModule(getValidationDeserialize())
-                .configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true)
                 .build();
     }
 

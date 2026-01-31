@@ -1,6 +1,5 @@
 package com.example.serialize.validation.injection.config;
 
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.constraints.NotEmpty;
@@ -12,6 +11,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.InputStream;
 import java.util.Set;
@@ -135,8 +137,37 @@ class BeanDeserializerModifierWithValidationTest {
                 null);
     }
 
-    @Builder
-    @Jacksonized
-    public record PhoneNumber(@NotEmpty String countryCode,
-                               @NotEmpty String number) {}
+    @JsonDeserialize(builder = PhoneNumber.Builder.class)
+    private static class PhoneNumber {
+        @NotEmpty
+        private String countryCode;
+        @NotEmpty
+        private String number;
+
+        private PhoneNumber() {
+        }
+
+        public PhoneNumber(PhoneNumber phoneNumber) {
+            this.countryCode = phoneNumber.countryCode;
+            this.number = phoneNumber.number;
+        }
+
+        public static PhoneNumber.Builder builder() {
+            return new PhoneNumber.Builder();
+        }
+
+        @JsonPOJOBuilder(withPrefix = "")
+        private static class Builder {
+            private final PhoneNumber phoneNumber = new PhoneNumber();
+
+            public Builder countryCode(String countryCode) {
+                phoneNumber.countryCode = countryCode;
+                return this;
+            }
+
+            public PhoneNumber build() {
+                return new PhoneNumber(phoneNumber);
+            }
+        }
+    }
 }
