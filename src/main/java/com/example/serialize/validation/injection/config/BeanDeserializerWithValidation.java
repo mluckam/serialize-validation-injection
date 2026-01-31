@@ -1,4 +1,4 @@
-package com.example.serialization.validation.injection.config;
+package com.example.serialize.validation.injection.config;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;

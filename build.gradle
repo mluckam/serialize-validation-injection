@@ -1,17 +1,24 @@
 plugins {
     id "java"
-
-    id "org.springframework.boot" version "4.0.1"
 }
 
-apply plugin: "io.spring.dependency-management"
-
 dependencies {
-    implementation "org.springframework.boot:spring-boot-starter-web"
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    annotationProcessor platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    testAnnotationProcessor platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+
+    implementation "org.apache.tomcat.embed:tomcat-embed-el"
+    implementation "com.fasterxml.jackson.core:jackson-databind"
+    implementation "org.hibernate.validator:hibernate-validator"
+    implementation "org.projectlombok:lombok"
+
+    annotationProcessor "org.projectlombok:lombok"
+    testAnnotationProcessor "org.projectlombok:lombok"
 
 
-    testImplementation "org.springframework.boot:spring-boot-starter-test"
-    testRuntimeOnly group: "org.junit.platform", name: "junit-platform-launcher"
+    testImplementation "org.junit.jupiter:junit-jupiter-api"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 
 }
 
